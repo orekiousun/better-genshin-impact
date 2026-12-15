@@ -1,0 +1,21 @@
+name: Sync BetterGI
+
+on:
+  schedule:
+    - cron: '17 19 * * *' # 03:17 Beijing time (UTC+8)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    if: github.event.repository.fork == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sync refactor/20260930 from upstream
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/merge-upstream" \
+            -f branch=refactor/20260930
