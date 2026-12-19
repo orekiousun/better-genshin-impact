@@ -1,7 +1,7 @@
 # JS 脚本自定义 HTML 设置页设计
 
 状态：第 3 版，2026-10-30 在 `feat/js-html-settings` 分支实现第 14 节步骤 1—3，已编译，待界面验收。实现与原设计的差异记在 [15.4](#154-实现时的调整)。  
-相关文档：[基础设施统一（WebView2 见第 8 节）](infrastructure-foundation.md) · [外部访问服务](external-access.md) · [脚本仓库与任务资源](pulonia/repository-resources.md) · [Pulonia 界面](pulonia/user-interface.md)
+相关文档：[基础设施统一（WebView2 见第 8 节）](infrastructure-foundation.md) · [外部访问服务](external-access.md) · [Pulonia 概要设计](pulonia/README.md)
 
 版本说明：第 1 版由 BetterGI 注入 JS 接口并提供确定按钮；第 2 版把保存接口放在外部访问服务（Kestrel）上。第 3 版改为页面完全由作者实现，保存接口由 WebView2 在进程内提供，不监听端口。各方案的对比见[第 5 节](#5-方案对比为什么不经过-http-服务器)。
 
@@ -354,9 +354,8 @@ Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' '
 
 - `ScriptRepositoryStore.PreparePreviewAsync` 增加参数 `includeSettingsPage`：为 true 且清单声明了设置页时，用 `snapshot.EnumerateFiles` 列出设置页目录、按 6.1 的上限校验，再提取到同一个预览目录。默认 false，创建弹窗切换资源时不提取页面文件。预览目录提取完成后就释放仓库读取会话，不在窗口打开期间占用 Git 来源锁。
 - `PuloniaTaskResourcePreviewLoader.LoadAsync` 与 `LoadJavaScriptTaskAsync` 透传该参数，并按 `repo:{仓库 ID}:{相对路径}` 计算仓库资源的主机名。
-- 确认添加时（`ScriptRepositoryStore.Resources.cs` 的 `ValidateJavaScriptProject`），声明了 `settings_html` 就校验路径规则、入口存在和目录上限，失败则拒绝确认，与现有 `settings_ui` 的校验一致。
-- 资源指纹仍只计算 `manifest.json` 和 `main.js`（[Pulonia 界面](pulonia/user-interface.md)中的待定项 D11 不受影响）。
-- 在本功能之前已确认、但清单里的 `settings_html` 路径不合法的旧版本，打开设置时读取会失败并提示原因，基础表单也打不开，需要更新资源版本。
+- 执行前准备工作目录时（`ScriptRepositoryStore.Resources.cs` 的 `ValidateJavaScriptProject`），声明了 `settings_html` 就校验路径规则、入口存在和目录上限，失败则该任务失败，与现有 `settings_ui` 的校验一致。添加任务时只校验清单和设置定义能否读取（2026-12-18 起不再有确认版本这一步）。
+- 同步后的新版本清单里 `settings_html` 路径不合法时，打开设置时读取会失败并提示原因，基础表单也打不开，需要脚本作者修正后重新同步。
 
 ### 11.5 脚本列表页
 
@@ -598,6 +597,6 @@ public static readonly WebViewProfile ScriptSettings = new(WebViewEnvironments.A
 
 ## 16. 文档维护
 
-- 合并后更新 [infrastructure-foundation.md](infrastructure-foundation.md) 8.2 节的 Profile 列表、[pulonia/repository-resources.md](pulonia/repository-resources.md) 中预览与确认校验的描述、[pulonia/user-interface.md](pulonia/user-interface.md) 的节点配置与新增任务两节。
+- 合并后更新 [infrastructure-foundation.md](infrastructure-foundation.md) 8.2 节的 Profile 列表。
 - 第 6、7 节同步到脚本仓库的开发文档，供脚本作者查阅。面向作者的完整说明见 [JS 脚本 HTML 设置页开发指南](../technical/js-script-html-settings.md)，接口变化时两份文档一起更新。
 - 实现状态写在[设计文档索引](README.md)的条目上，本文只描述设计。

@@ -52,7 +52,7 @@ public partial class PuloniaTaskRunPreviewViewModel : ObservableObject
     /// <summary>汇总说明。</summary>
     [ObservableProperty] private string _summaryText = "正在按当前配置准备预览…";
 
-    /// <summary>准备失败的原因，例如资源需要先确认更新。</summary>
+    /// <summary>准备失败的原因，例如引用的目录不存在。</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasError))]
     private string? _errorText;
@@ -73,7 +73,7 @@ public partial class PuloniaTaskRunPreviewViewModel : ObservableObject
     public bool StartRequested { get; private set; }
 
     /// <summary>
-    /// 临时查看路线 CD 的账户 ID；为空时按计划的运行账户设置选择（指定账户或本实例当前账户）。只影响本窗口的显示。
+    /// 临时查看路线 CD 的账户 ID；为空时按计划的运行账户设置选择（指定账户或本实例最近一次运行的账户）。只影响本窗口的显示。
     /// </summary>
     public string? PreviewAccountId { get; set; }
 
@@ -173,7 +173,7 @@ public partial class PuloniaTaskRunPreviewViewModel : ObservableObject
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             if (generation != _loadGeneration) return;
-            // 准备失败（资源待确认更新、引用缺失、计划无效、所选账户已删除等）只在窗口内显示原因，不中断页面
+            // 准备失败（引用的目录或计划缺失、计划无效、所选账户已删除等）只在窗口内显示原因，不中断页面
             _allItems = [];
             ApplyFilter();
             SummaryText = "无法预览。";
